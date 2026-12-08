@@ -1,0 +1,568 @@
+{
+  "name": "Day 12 - Customer Order Processing Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-order",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1264,
+        -272
+      ],
+      "id": "21db4e26-cd56-4fe0-b677-c344217b11a1",
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44af130e-c530-4653-820d-d35fe1af4fea",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "8d06169c-f111-4f53-b557-23661adb878b",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "69f9cbed-e3e2-41dc-a720-1ae865e1f70c",
+              "name": "product",
+              "value": "={{ $json.body.product }}",
+              "type": "string"
+            },
+            {
+              "id": "a0c5efe6-aecc-46a6-b89f-475dbb9c6cbf",
+              "name": "quantity",
+              "value": "={{ Number($json.body.quantity) }}",
+              "type": "string"
+            },
+            {
+              "id": "26182279-b1d6-4beb-b44e-2ae693fbecd5",
+              "name": "unit_price",
+              "value": "={{ Number($json.body.unit_price) }}",
+              "type": "string"
+            },
+            {
+              "id": "bdd0dea2-df3b-4297-9df6-a742da351ef6",
+              "name": "order_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1200,
+        -48
+      ],
+      "id": "95e76d00-151f-4362-b7e2-e3bb8d4f56eb",
+      "name": "Format Order Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b8dd78b-b661-475f-aa4c-4d89ff39a4a9",
+              "name": "total_amount",
+              "value": "={{ $json.quantity * $json.unit_price }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1024,
+        -192
+      ],
+      "id": "3d342ddb-35f2-4f69-a35c-68f6d0027c48",
+      "name": "Calculate Order Total"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1b9db8c9-1b01-4637-a058-a2c467c5fdb8",
+              "leftValue": "customer_name",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "debaf1fa-c5d1-46da-9be5-aa2afb0bb72b",
+              "leftValue": "email",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "553c658a-963e-4559-8bc9-26b7a0f2dd67",
+              "leftValue": "product",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ab491ceb-e01d-4948-85c9-431400c0da50",
+              "leftValue": "={{ $json.quantity.toNumber() }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "1f749ec3-e84e-4fbe-8c7c-b439ea8cf46a",
+              "leftValue": "={{ $json.unit_price.toNumber() }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -816,
+        0
+      ],
+      "id": "fc5850be-25cf-4b2c-a3c7-79126de1f709",
+      "name": "Validate Order"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9cbc726f-4889-4045-a17e-a71e31f4ec20",
+              "leftValue": "={{ $json.quantity.toNumber() }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -592,
+        -32
+      ],
+      "id": "e7c4816a-56b4-405f-a586-04fb45f7612f",
+      "name": "Stock Availability"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca6de49f-897e-476d-a4d2-666c5db1f198",
+              "name": "order_status",
+              "value": "Approved",
+              "type": "string"
+            },
+            {
+              "id": "12d2a57b-2550-4ed3-b1e9-9615b574dcd8",
+              "name": "stock_status",
+              "value": "Available",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -368,
+        -192
+      ],
+      "id": "c45f857d-d17d-4bfd-a710-59b15d5e06e6",
+      "name": "Approve Order"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -208,
+        -48
+      ],
+      "id": "573701cf-24f6-4601-80ff-faa22f39b601",
+      "name": "Combine Order Results"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Select your own spreadsheet"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ElJjwnx7p67aIDuPRVYiMTtGFHtdOn-fRonUMTpVcfc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $json.order_id }}",
+            "customer_name": "={{ $json.customer_name}}",
+            "email": "={{ $json.email }}",
+            "product": "={{ $json.product }}",
+            "quantity": "={{ $json.quantity }}",
+            "unit_price": "={{ $json.unit_price }}",
+            "total_amount": "={{ $json.total_amount }}",
+            "order_status": "={{ $json.order_status }}",
+            "stock_status": "={{ $json.stock_status }}",
+            "created_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit_price",
+              "displayName": "unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stock_status",
+              "displayName": "stock_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        -32
+      ],
+      "id": "d79837b3-24ec-4635-afe5-a72eac3b2c9b",
+      "name": "Save Order to Database"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Your Order Confirmation - {{ $json.order_id }}",
+        "message": "=<h2>Order Update</h2>  <p>Hello {{ $json.customer_name }},</p>  <p>Thank you for your order!</p>  <p><strong>Order ID:</strong> {{ $json.order_id }}</p> <p><strong>Product:</strong> {{ $json.product }}</p> <p><strong>Quantity:</strong> {{ $json.quantity }}</p> <p><strong>Total:</strong> {{ $json.total_amount }}</p>  <p><strong>Order Status:</strong> {{ $json.order_status }}</p> <p><strong>Stock Status:</strong> {{ $json.stock_status }}</p>  <p>Thank you for choosing us!</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -32
+      ],
+      "id": "a6e30a20-8457-487a-838c-eaf0050d8269",
+      "name": "Send Order Confirmation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca6de49f-897e-476d-a4d2-666c5db1f198",
+              "name": "order_status",
+              "value": "Rejected",
+              "type": "string"
+            },
+            {
+              "id": "12d2a57b-2550-4ed3-b1e9-9615b574dcd8",
+              "name": "stock_status",
+              "value": "Insufficient Stock",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -352,
+        96
+      ],
+      "id": "7090e688-88e4-4354-b741-2d4e5b53ea2e",
+      "name": "Rejected Order"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"order_status\": \"INVALID_ORDER\",\n  \"message\": \"Invalid order details. Please check customer information, quantity, and unit price.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -672,
+        96
+      ],
+      "id": "8e2c0b1d-f682-43ca-9709-f07632fc7b71",
+      "name": "Respond to Invalid Order"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Order Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Order Data": {
+      "main": [
+        [
+          {
+            "node": "Calculate Order Total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Order": {
+      "main": [
+        [
+          {
+            "node": "Stock Availability",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Invalid Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stock Availability": {
+      "main": [
+        [
+          {
+            "node": "Approve Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Order": {
+      "main": [
+        [
+          {
+            "node": "Combine Order Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Order Total": {
+      "main": [
+        [
+          {
+            "node": "Validate Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Order Results": {
+      "main": [
+        [
+          {
+            "node": "Save Order to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Order to Database": {
+      "main": [
+        [
+          {
+            "node": "Send Order Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rejected Order": {
+      "main": [
+        [
+          {
+            "node": "Combine Order Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
