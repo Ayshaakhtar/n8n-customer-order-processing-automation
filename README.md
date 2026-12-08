@@ -49,7 +49,7 @@ This automation receives customer orders through a webhook, validates order deta
 
 ```text
 ├── workflow/
-│   └── customer-order-processing.json
+│   └── Day_12_Customer_Order_Processing_Automation.json
 ├── docs/
 ├── examples/
 ├── screenshots/
