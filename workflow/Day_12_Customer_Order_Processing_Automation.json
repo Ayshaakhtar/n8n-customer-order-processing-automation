@@ -250,11 +250,10 @@
           "cachedResultName": "Select your own spreadsheet"
         },
         "sheetName": {
-          "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Orders",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ElJjwnx7p67aIDuPRVYiMTtGFHtdOn-fRonUMTpVcfc/edit#gid=0"
+            "__rl": true,
+              "value": "",
+                "mode": "list",
+                  "cachedResultName": "Select your own worksheet"
         },
         "columns": {
           "mappingMode": "defineBelow",
