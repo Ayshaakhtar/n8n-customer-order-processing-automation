@@ -1,0 +1,20 @@
+
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Private workflow exports
+*-private.json
+*-original.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
