@@ -71,4 +71,15 @@ See the `docs` folder for setup and testing instructions.
 - Error handling
 - Automating business processes
 
+## Workflow Screenshots
+
+### Complete Workflow
+![Workflow Overview](screenshots/workflow-overview.png)
+
+### Approved Order Execution
+![Approved Order](screenshots/order-approved.png)
+
+### Rejected Order Execution
+![Rejected Order](screenshots/order-rejected.png)
+
 **Project:** Day 12 of my Automation Engineering learning journey.
